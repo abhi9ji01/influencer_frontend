@@ -1,14 +1,24 @@
 "use client";
 
-import { Zap, Bell, ChevronDown, LayoutGrid, Bookmark, MessageCircle, Play, ArrowLeftRight } from "lucide-react";
+import {
+  Zap, ChevronDown, LayoutGrid, Bookmark, MessageCircle,
+  Play, ArrowLeftRight, BarChart2, Settings, Folder,
+} from "lucide-react";
+import Link from "next/link";
 import { useStore, type Screen } from "@/store";
 import { cn } from "@/lib/utils";
+import { NotificationDropdown } from "./notification-dropdown";
+import { ThemeToggle } from "./theme-toggle";
+import { MobileMenu } from "./mobile-menu";
 
 const NAV: { label: string; screen: Screen; icon: React.ReactNode }[] = [
-  { label: "Discover Creators", screen: "discover",      icon: <LayoutGrid className="w-3.5 h-3.5" /> },
-  { label: "Shortlist",         screen: "shortlist",     icon: <Bookmark className="w-3.5 h-3.5" /> },
-  { label: "Messages",          screen: "chat",          icon: <MessageCircle className="w-3.5 h-3.5" /> },
-  { label: "Execution",         screen: "execution",     icon: <Play className="w-3.5 h-3.5" /> },
+  { label: "Discover",   screen: "discover",  icon: <LayoutGrid className="w-3.5 h-3.5" /> },
+  { label: "Shortlist",  screen: "shortlist", icon: <Bookmark className="w-3.5 h-3.5" /> },
+  { label: "Messages",   screen: "chat",      icon: <MessageCircle className="w-3.5 h-3.5" /> },
+  { label: "Campaigns",  screen: "campaigns", icon: <Folder className="w-3.5 h-3.5" /> },
+  { label: "Execution",  screen: "execution", icon: <Play className="w-3.5 h-3.5" /> },
+  { label: "Analytics",  screen: "analytics", icon: <BarChart2 className="w-3.5 h-3.5" /> },
+  { label: "Settings",   screen: "settings",  icon: <Settings className="w-3.5 h-3.5" /> },
 ];
 
 export function Navbar() {
@@ -28,8 +38,11 @@ export function Navbar() {
           </span>
         </div>
 
-        {/* Nav */}
-        <nav className="flex items-center gap-0.5 flex-1">
+        {/* Mobile hamburger */}
+        <MobileMenu />
+
+        {/* Desktop Nav */}
+        <nav className="hidden sm:flex items-center gap-0.5 flex-1">
           {NAV.map((item) => (
             <button
               key={item.screen}
@@ -42,7 +55,7 @@ export function Navbar() {
               )}
             >
               {item.icon}
-              <span className="hidden sm:block">{item.label}</span>
+              <span className="hidden md:block">{item.label}</span>
               {item.screen === "shortlist" && shortlist.length > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-primary text-white text-[9px] font-black rounded-full flex items-center justify-center">
                   {shortlist.length}
@@ -57,19 +70,20 @@ export function Navbar() {
           ))}
         </nav>
 
+        {/* Right - spacer on mobile */}
+        <div className="flex-1 sm:hidden" />
+
         {/* Right */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => { setRole("creator"); setInfScreen("inf_dashboard"); }}
-            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground border border-border px-2.5 py-1.5 rounded-lg hover:bg-muted transition-all"
+          <Link
+            href="/influencer"
+            className="hidden sm:flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground border border-border px-2.5 py-1.5 rounded-lg hover:bg-muted transition-all"
           >
             <ArrowLeftRight className="w-3 h-3" />
             <span className="hidden md:block">Creator View</span>
-          </button>
-          <button className="relative w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors">
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full" />
-          </button>
+          </Link>
+          <ThemeToggle />
+          <NotificationDropdown />
           <div className="flex items-center gap-2 pl-2 border-l border-border">
             <div className="w-7 h-7 rounded-full grad-primary flex items-center justify-center text-white text-[11px] font-black">B</div>
             <div className="hidden md:block">

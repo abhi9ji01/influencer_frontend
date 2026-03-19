@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, SlidersHorizontal, LayoutGrid, LayoutList, Star, Filter } from "lucide-react";
+import { Sparkles, SlidersHorizontal, LayoutGrid, LayoutList, Star, Filter, Search, X } from "lucide-react";
 import { useStore } from "@/store";
 import { CreatorCard } from "@/components/cards/creator-card";
+import { CreatorDetailModal } from "@/components/cards/creator-detail-modal";
 import { CREATORS, getAIRec } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import type { Creator } from "@/types";
@@ -34,10 +35,22 @@ export function DiscoverScreen() {
   const [sort, setSort] = useState("match");
   const [cols, setCols] = useState<2 | 3>(2);
   const [page, setPage] = useState(0);
+  const [search, setSearch] = useState("");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [detailCreator, setDetailCreator] = useState<Creator | null>(null);
 
   const rec = (draft.goal && draft.budget) ? getAIRec(draft) : null;
   const recCreators = rec ? rec.creatorIds.map((id) => CREATORS.find((c) => c.id === id)!).filter(Boolean) : CREATORS.slice(0, 4);
-  const allSorted = sortCreators(CREATORS, sort);
+
+  // Filter by search + price
+  const filtered = CREATORS.filter((c) => {
+    const q = search.toLowerCase();
+    const matchesSearch = !q || c.name.toLowerCase().includes(q) || c.niche.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q);
+    const matchesPrice = c.priceMin <= priceRange[1] && c.priceMax >= priceRange[0];
+    return matchesSearch && matchesPrice;
+  });
+  const allSorted = sortCreators(filtered, sort);
   const perPage = cols === 2 ? 6 : 9;
   const pageCreators = allSorted.slice(page * perPage, page * perPage + perPage);
   const totalPages = Math.ceil(allSorted.length / perPage);
@@ -50,7 +63,71 @@ export function DiscoverScreen() {
 
   return (
     <div className="flex-1 overflow-auto">
-      <div className="max-w-[900px] mx-auto px-5 py-6 space-y-8">
+      <div className="max-w-[900px] mx-auto px-5 py-6 space-y-6">
+
+        {/* ── Search Bar ─────────────────────────────── */}
+        <div className="anim-fade">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+                placeholder="Search creators by name, niche, city, or handle..."
+                className="w-full pl-10 pr-8 py-2.5 text-sm bg-card border border-border rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+              />
+              {search && (
+                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2">
+                  <X className="w-3.5 h-3.5 text-muted-foreground hover:text-foreground" />
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={cn(
+                "flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border transition-all",
+                showFilters ? "border-primary bg-primary/8 text-primary" : "border-border hover:bg-muted text-muted-foreground"
+              )}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span className="hidden sm:block">Filters</span>
+            </button>
+          </div>
+
+          {/* Expandable filters */}
+          {showFilters && (
+            <div className="mt-3 p-4 bg-card border border-border rounded-xl space-y-3 anim-scale">
+              <div>
+                <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">Price Range (per reel)</label>
+                <div className="flex items-center gap-3 mt-1.5">
+                  <div className="relative flex-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-primary">₹</span>
+                    <input
+                      type="number"
+                      value={priceRange[0]}
+                      onChange={(e) => setPriceRange([parseInt(e.target.value) || 0, priceRange[1]])}
+                      placeholder="Min"
+                      className="w-full pl-7 pr-3 py-2 text-xs font-semibold bg-muted rounded-lg border border-border focus:border-primary outline-none"
+                    />
+                  </div>
+                  <span className="text-xs text-muted-foreground">to</span>
+                  <div className="relative flex-1">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-primary">₹</span>
+                    <input
+                      type="number"
+                      value={priceRange[1]}
+                      onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value) || 50000])}
+                      placeholder="Max"
+                      className="w-full pl-7 pr-3 py-2 text-xs font-semibold bg-muted rounded-lg border border-border focus:border-primary outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+              <p className="text-[10px] text-muted-foreground">{filtered.length} creators match your filters</p>
+            </div>
+          )}
+        </div>
 
         {/* ── Recommended For You ──────────────────── */}
         <section className="anim-fade">
@@ -83,7 +160,7 @@ export function DiscoverScreen() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {recCreators.slice(0, 4).map((creator, i) => (
-              <div key={creator.id} className={`anim-up d${i + 1}`}>
+              <div key={creator.id} className={`anim-up d${i + 1} cursor-pointer`} onClick={() => setDetailCreator(creator)}>
                 <CreatorCard creator={creator} highlight />
               </div>
             ))}
@@ -143,7 +220,7 @@ export function DiscoverScreen() {
             cols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
           )}>
             {pageCreators.map((creator, i) => (
-              <div key={creator.id} className={`anim-up d${(i % 6) + 1}`}>
+              <div key={creator.id} className={`anim-up d${(i % 6) + 1} cursor-pointer`} onClick={() => setDetailCreator(creator)}>
                 <CreatorCard creator={creator} />
               </div>
             ))}
@@ -208,6 +285,11 @@ export function DiscoverScreen() {
           </div>
         )}
       </div>
+
+      {/* Creator Detail Modal */}
+      {detailCreator && (
+        <CreatorDetailModal creator={detailCreator} onClose={() => setDetailCreator(null)} />
+      )}
     </div>
   );
 }

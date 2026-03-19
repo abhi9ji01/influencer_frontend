@@ -14,7 +14,10 @@ export type Screen =
   | "send_request"
   | "chat"
   | "payment"
-  | "execution";
+  | "execution"
+  | "campaigns"
+  | "settings"
+  | "analytics";
 
 export type { InfluencerScreen };
 

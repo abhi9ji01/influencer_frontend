@@ -107,7 +107,9 @@ export type InfluencerScreen =
   | "inf_chat"
   | "inf_upload"
   | "inf_earnings"
-  | "inf_profile";
+  | "inf_profile"
+  | "inf_calendar"
+  | "inf_analytics";
 
 export interface PortfolioItem {
   id: string;

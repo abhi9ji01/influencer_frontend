@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import {
   Wallet, TrendingUp, ArrowDown, ArrowUp, CreditCard, Building,
-  CheckCircle2, Clock, IndianRupee,
+  CheckCircle2, Clock, IndianRupee, Banknote,
 } from "lucide-react";
 import { useStore } from "@/store";
 import { CREATORS } from "@/lib/data";
 import { fmtCurrency, cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export function EarningsScreen() {
   const { payments, activeCreatorId, campaigns } = useStore();
@@ -14,6 +16,17 @@ export function EarningsScreen() {
   const totalEarnings = myPayments.reduce((sum, p) => sum + p.amount, 0);
   const held = myPayments.filter((p) => p.status === "held").reduce((sum, p) => sum + p.amount, 0);
   const released = myPayments.filter((p) => p.status === "released").reduce((sum, p) => sum + p.amount, 0);
+  const [withdrawing, setWithdrawing] = useState(false);
+
+  const handleWithdraw = () => {
+    setWithdrawing(true);
+    setTimeout(() => {
+      setWithdrawing(false);
+      toast.success("Withdrawal requested!", {
+        description: `₹${(released || 12500).toLocaleString("en-IN")} will be transferred within 2 business days.`,
+      });
+    }, 1500);
+  };
 
   // Simulated monthly data
   const months = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
@@ -38,10 +51,10 @@ export function EarningsScreen() {
   ];
 
   const STATUS_STYLE = {
-    pending:  { label: "Pending",  tw: "bg-amber-100 text-amber-700", icon: <Clock className="w-3 h-3" /> },
-    held:     { label: "In Escrow", tw: "bg-blue-100 text-blue-700", icon: <Building className="w-3 h-3" /> },
-    released: { label: "Released", tw: "bg-emerald-100 text-emerald-700", icon: <CheckCircle2 className="w-3 h-3" /> },
-    paid:     { label: "Paid Out", tw: "bg-emerald-100 text-emerald-700", icon: <CheckCircle2 className="w-3 h-3" /> },
+    pending:  { label: "Pending",  tw: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400", icon: <Clock className="w-3 h-3" /> },
+    held:     { label: "In Escrow", tw: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400", icon: <Building className="w-3 h-3" /> },
+    released: { label: "Released", tw: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400", icon: <CheckCircle2 className="w-3 h-3" /> },
+    paid:     { label: "Paid Out", tw: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400", icon: <CheckCircle2 className="w-3 h-3" /> },
   };
 
   return (
@@ -83,6 +96,15 @@ export function EarningsScreen() {
                   <p className="text-xs font-bold">{fmtCurrency(held || 5000)}</p>
                 </div>
               </div>
+              {/* Withdraw button */}
+              <button
+                onClick={handleWithdraw}
+                disabled={withdrawing}
+                className="ml-auto flex items-center gap-1.5 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-xs font-bold px-4 py-2 rounded-xl transition-all active:scale-95 disabled:opacity-50"
+              >
+                <Banknote className="w-4 h-4" />
+                {withdrawing ? "Processing..." : "Withdraw"}
+              </button>
             </div>
           </div>
         </div>

@@ -119,7 +119,7 @@ export function InfluencerChatScreen() {
   }
 
   return (
-    <div className="flex-1 flex h-[calc(100vh-56px)] overflow-hidden">
+    <div className="flex h-full overflow-hidden">
       {/* Conversation list */}
       <div className="w-64 shrink-0 border-r border-border flex flex-col bg-card">
         <div className="p-4 border-b border-border">
