@@ -93,4 +93,49 @@ export interface Deliverable {
   type: DeliverableType;
   status: DeliverableStatus;
   deadline: Date;
+  uploadUrl?: string;
+  revisionNotes?: string;
+}
+
+// ── Influencer-side types ────────────────────────────────────
+export type UserRole = "business" | "creator";
+export type RequestStatus = "pending" | "accepted" | "rejected" | "countered";
+
+export type InfluencerScreen =
+  | "inf_dashboard"
+  | "inf_requests"
+  | "inf_chat"
+  | "inf_upload"
+  | "inf_earnings"
+  | "inf_profile";
+
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  type: DeliverableType;
+  views: number;
+  engagement: number;
+  thumbnail: string; // CSS color placeholder
+}
+
+export interface EarningsRecord {
+  id: string;
+  campaignId: string;
+  businessName: string;
+  amount: number;
+  status: "held" | "released" | "paid";
+  date: Date;
+}
+
+export interface IncomingRequest {
+  convId: string;
+  campaignId: string;
+  businessName: string;
+  campaignGoal: CampaignGoal;
+  budget: number;
+  deliverables: DeliverableType[];
+  timeline: string;
+  brief: string;
+  status: RequestStatus;
+  receivedAt: Date;
 }

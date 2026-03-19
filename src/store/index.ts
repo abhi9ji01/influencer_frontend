@@ -4,6 +4,7 @@ import { persist, type PersistOptions } from "zustand/middleware";
 import type {
   Campaign, CampaignDraft, Conversation, Message,
   Payment, Deliverable, PaymentMode, DeliverableType,
+  UserRole, InfluencerScreen, IncomingRequest, EarningsRecord,
 } from "@/types";
 import { CREATORS } from "@/lib/data";
 
@@ -14,6 +15,8 @@ export type Screen =
   | "chat"
   | "payment"
   | "execution";
+
+export type { InfluencerScreen };
 
 let cid = 1, mid = 1, pid = 1, did = 1;
 
@@ -27,8 +30,18 @@ const REPLIES = [
 
 // ── Store interface ──────────────────────────────────────────
 export interface Store {
+  // ── Role ─────────────────────────────────────────────────
+  role: UserRole;
+  setRole: (r: UserRole) => void;
+
   screen: Screen;
   setScreen: (s: Screen) => void;
+
+  // ── Influencer navigation ──────────────────────────────
+  infScreen: InfluencerScreen;
+  setInfScreen: (s: InfluencerScreen) => void;
+  activeCreatorId: string;
+  setActiveCreatorId: (id: string) => void;
 
   draft: CampaignDraft;
   setDraft: (p: Partial<CampaignDraft>) => void;
@@ -64,6 +77,19 @@ export interface Store {
 
   deliverables: Deliverable[];
   updateDel: (id: string, s: Deliverable["status"]) => void;
+
+  // ── Influencer actions ─────────────────────────────────
+  incomingRequests: IncomingRequest[];
+  acceptRequest: (convId: string) => void;
+  rejectRequest: (convId: string) => void;
+  counterOffer: (convId: string, price: number) => void;
+  uploadDeliverable: (delId: string, url: string) => void;
+  earningsHistory: EarningsRecord[];
+  getCreatorDeliverables: () => Deliverable[];
+  getCreatorConversations: () => Conversation[];
+  getCreatorEarnings: () => number;
+  infChatCreatorId: string | null;
+  openInfChat: (convId: string) => void;
 }
 
 // ── Persist slice type ───────────────────────────────────────
@@ -73,9 +99,19 @@ type Persisted = ["zustand/persist", Partial<Store>];
 // This is the key fix: pass Store as both TState and TStore so
 // return types are never widened to `unknown`.
 const slice: StateCreator<Store, []> = (set, get) => ({
+  // ── Role ─────────────────────────────────────────────────
+  role: "business",
+  setRole(r) { set({ role: r }); },
+
   // ── Navigation ───────────────────────────────────────────
   screen: "discover",
   setScreen(s) { set({ screen: s }); },
+
+  // ── Influencer Navigation ────────────────────────────────
+  infScreen: "inf_dashboard",
+  setInfScreen(s) { set({ infScreen: s }); },
+  activeCreatorId: "c1",
+  setActiveCreatorId(id) { set({ activeCreatorId: id }); },
 
   // ── Draft ─────────────────────────────────────────────────
   draft: {},
@@ -204,8 +240,9 @@ const slice: StateCreator<Store, []> = (set, get) => ({
 
   // ── Proposals ─────────────────────────────────────────────
   proposalsSent: false,
-  sendProposals(brief, _timeline, _deliverables) {
-    const { shortlist, activeCampaignId } = get();
+  sendProposals(brief, timeline, delTypes) {
+    const { shortlist, activeCampaignId, campaigns } = get();
+    const camp = campaigns.find((c) => c.id === activeCampaignId);
 
     const newConvs: Conversation[] = shortlist
       .filter(
@@ -231,7 +268,25 @@ const slice: StateCreator<Store, []> = (set, get) => ({
         };
       });
 
-    set((st) => ({ conversations: [...st.conversations, ...newConvs], proposalsSent: true }));
+    // Generate IncomingRequest for each creator (influencer side)
+    const newRequests: IncomingRequest[] = shortlist.map((creatorId): IncomingRequest => ({
+      convId: `conv-${activeCampaignId}-${creatorId}`,
+      campaignId: activeCampaignId ?? "",
+      businessName: "Beat & Co.",
+      campaignGoal: camp?.goal ?? "awareness",
+      budget: camp?.budget ? Math.round(camp.budget / shortlist.length) : 5000,
+      deliverables: delTypes,
+      timeline,
+      brief,
+      status: "pending",
+      receivedAt: new Date(),
+    }));
+
+    set((st) => ({
+      conversations: [...st.conversations, ...newConvs],
+      incomingRequests: [...st.incomingRequests, ...newRequests],
+      proposalsSent: true,
+    }));
 
     shortlist.forEach((creatorId, i) => {
       const convId = `conv-${activeCampaignId}-${creatorId}`;
@@ -303,12 +358,92 @@ const slice: StateCreator<Store, []> = (set, get) => ({
       deliverables: st.deliverables.map((d) => (d.id === id ? { ...d, status } : d)),
     }));
   },
+
+  // ── Influencer Actions ──────────────────────────────────
+  incomingRequests: [],
+  earningsHistory: [],
+  infChatCreatorId: null,
+
+  openInfChat(convId) {
+    set({ infChatCreatorId: convId, infScreen: "inf_chat" });
+  },
+
+  acceptRequest(convId) {
+    set((st) => ({
+      incomingRequests: st.incomingRequests.map((r) =>
+        r.convId === convId ? { ...r, status: "accepted" as const } : r
+      ),
+      conversations: st.conversations.map((cv) =>
+        cv.id === convId ? { ...cv, status: "negotiating" as const } : cv
+      ),
+    }));
+  },
+
+  rejectRequest(convId) {
+    set((st) => ({
+      incomingRequests: st.incomingRequests.map((r) =>
+        r.convId === convId ? { ...r, status: "rejected" as const } : r
+      ),
+    }));
+  },
+
+  counterOffer(convId, price) {
+    const msg: Message = {
+      id: `m${mid++}`, convId, from: "creator",
+      text: `I'd like to counter with ₹${price.toLocaleString("en-IN")}. Let me know if that works!`,
+      ts: new Date(), type: "text",
+    };
+    set((st) => ({
+      incomingRequests: st.incomingRequests.map((r) =>
+        r.convId === convId ? { ...r, status: "countered" as const, budget: price } : r
+      ),
+      conversations: st.conversations.map((cv) =>
+        cv.id === convId ? { ...cv, messages: [...cv.messages, msg], status: "negotiating" as const } : cv
+      ),
+    }));
+    // Simulate business reply
+    setTimeout(() => {
+      const reply: Message = {
+        id: `m${mid++}`, convId, from: "business",
+        text: `Thanks for the counter! ₹${price.toLocaleString("en-IN")} sounds reasonable. Let's lock it in.`,
+        ts: new Date(), type: "text",
+      };
+      set((st) => ({
+        conversations: st.conversations.map((cv) =>
+          cv.id === convId ? { ...cv, messages: [...cv.messages, reply] } : cv
+        ),
+      }));
+    }, 2000);
+  },
+
+  uploadDeliverable(delId, url) {
+    set((st) => ({
+      deliverables: st.deliverables.map((d) =>
+        d.id === delId ? { ...d, status: "uploaded" as const, uploadUrl: url } : d
+      ),
+    }));
+  },
+
+  getCreatorDeliverables() {
+    return get().deliverables.filter((d) => d.creatorId === get().activeCreatorId);
+  },
+
+  getCreatorConversations() {
+    return get().conversations.filter((cv) => cv.creatorId === get().activeCreatorId);
+  },
+
+  getCreatorEarnings() {
+    return get().payments
+      .filter((p) => p.creatorId === get().activeCreatorId)
+      .reduce((sum, p) => sum + p.amount, 0);
+  },
 });
 
 // ── Persist config ───────────────────────────────────────────
 const persistOptions: PersistOptions<Store, Partial<Store>> = {
   name: "lf-store",
   partialize: (s): Partial<Store> => ({
+    role: s.role,
     draft: s.draft,
     campaigns: s.campaigns,
     shortlist: s.shortlist,
@@ -320,6 +455,10 @@ const persistOptions: PersistOptions<Store, Partial<Store>> = {
     proposalsSent: s.proposalsSent,
     screen: s.screen,
     activeChatId: s.activeChatId,
+    infScreen: s.infScreen,
+    activeCreatorId: s.activeCreatorId,
+    incomingRequests: s.incomingRequests,
+    earningsHistory: s.earningsHistory,
   }),
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Zap, Bell, ChevronDown, LayoutGrid, Bookmark, MessageCircle, Play } from "lucide-react";
+import { Zap, Bell, ChevronDown, LayoutGrid, Bookmark, MessageCircle, Play, ArrowLeftRight } from "lucide-react";
 import { useStore, type Screen } from "@/store";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ const NAV: { label: string; screen: Screen; icon: React.ReactNode }[] = [
 ];
 
 export function Navbar() {
-  const { screen, setScreen, shortlist, conversations } = useStore();
+  const { screen, setScreen, shortlist, conversations, setRole, setInfScreen } = useStore();
   const unread = conversations.reduce((s, c) => s + c.unread, 0);
 
   return (
@@ -59,6 +59,13 @@ export function Navbar() {
 
         {/* Right */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => { setRole("creator"); setInfScreen("inf_dashboard"); }}
+            className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground border border-border px-2.5 py-1.5 rounded-lg hover:bg-muted transition-all"
+          >
+            <ArrowLeftRight className="w-3 h-3" />
+            <span className="hidden md:block">Creator View</span>
+          </button>
           <button className="relative w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center transition-colors">
             <Bell className="w-4 h-4" />
             <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full" />

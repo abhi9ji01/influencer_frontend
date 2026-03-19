@@ -1,6 +1,5 @@
 "use client";
 
-// import { Navbar } from "@/components/shared/navbar";
 import { useStore } from "@/store";
 import { Navbar } from "@/components/shared/navbar";
 import { CampaignBuilderSidebar } from "@/components/sidebar/campaign-builder";
@@ -10,17 +9,46 @@ import { SendRequestScreen } from "@/components/send-request/send-request-screen
 import { ChatScreen } from "@/components/chat/chat-screen";
 import { ExecutionScreen, PaymentScreen } from "@/components/execution/execution-screens";
 
-// Screens that show the left sidebar
+// Influencer components
+import { InfluencerNavbar } from "@/components/influencer/influencer-navbar";
+import { DashboardScreen } from "@/components/influencer/dashboard-screen";
+import { RequestsScreen } from "@/components/influencer/requests-screen";
+import { InfluencerChatScreen } from "@/components/influencer/influencer-chat-screen";
+import { UploadScreen } from "@/components/influencer/upload-screen";
+import { EarningsScreen } from "@/components/influencer/earnings-screen";
+import { ProfileScreen } from "@/components/influencer/profile-screen";
+
+// Screens that show the left sidebar (business side only)
 const SIDEBAR_SCREENS = ["discover", "shortlist"];
 
 export default function AppPage() {
-  const { screen, setScreen, commitCampaign } = useStore();
-
-  const showSidebar = SIDEBAR_SCREENS.includes(screen);
+  const { role, screen, setScreen, infScreen } = useStore();
 
   const handleFindCreators = () => {
     setScreen("discover");
   };
+
+  // ── Influencer View ──────────────────────────────────────
+  if (role === "creator") {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <InfluencerNavbar />
+        <div className="flex flex-1 overflow-hidden">
+          <main className="flex-1 min-w-0 overflow-auto">
+            {infScreen === "inf_dashboard" && <DashboardScreen />}
+            {infScreen === "inf_requests"  && <RequestsScreen />}
+            {infScreen === "inf_chat"      && <InfluencerChatScreen />}
+            {infScreen === "inf_upload"    && <UploadScreen />}
+            {infScreen === "inf_earnings"  && <EarningsScreen />}
+            {infScreen === "inf_profile"   && <ProfileScreen />}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Business View ────────────────────────────────────────
+  const showSidebar = SIDEBAR_SCREENS.includes(screen);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -41,3 +69,4 @@ export default function AppPage() {
     </div>
   );
 }
+
