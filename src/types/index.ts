@@ -141,3 +141,29 @@ export interface IncomingRequest {
   status: RequestStatus;
   receivedAt: Date;
 }
+
+// ── Onboarding profile types ─────────────────────────────────
+export interface BusinessProfile {
+  businessName: string;
+  industry: string;
+  city: string;
+  website: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  budgetRange: string;
+  goals: string[];
+  about: string;
+}
+
+export interface CreatorProfile {
+  fullName: string;
+  handle: string;
+  niche: CreatorNiche;
+  city: string;
+  platforms: ("instagram" | "youtube" | "reels")[];
+  followerRange: string;
+  contentTypes: DeliverableType[];
+  pricePerReel: number;
+  bio: string;
+}

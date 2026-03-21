@@ -5,6 +5,7 @@ import type {
   Campaign, CampaignDraft, Conversation, Message,
   Payment, Deliverable, PaymentMode, DeliverableType,
   UserRole, InfluencerScreen, IncomingRequest, EarningsRecord,
+  BusinessProfile, CreatorProfile,
 } from "@/types";
 import { CREATORS } from "@/lib/data";
 
@@ -93,6 +94,12 @@ export interface Store {
   getCreatorEarnings: () => number;
   infChatCreatorId: string | null;
   openInfChat: (convId: string) => void;
+
+  // ── Onboarding profiles ─────────────────────────────────
+  businessProfile: BusinessProfile | null;
+  creatorProfile: CreatorProfile | null;
+  setBusinessProfile: (p: BusinessProfile) => void;
+  setCreatorProfile: (p: CreatorProfile) => void;
 }
 
 // ── Persist slice type ───────────────────────────────────────
@@ -440,6 +447,12 @@ const slice: StateCreator<Store, []> = (set, get) => ({
       .filter((p) => p.creatorId === get().activeCreatorId)
       .reduce((sum, p) => sum + p.amount, 0);
   },
+
+  // ── Onboarding profiles ──────────────────────────────────
+  businessProfile: null,
+  creatorProfile: null,
+  setBusinessProfile(p) { set({ businessProfile: p }); },
+  setCreatorProfile(p) { set({ creatorProfile: p }); },
 });
 
 // ── Persist config ───────────────────────────────────────────
@@ -462,6 +475,8 @@ const persistOptions: PersistOptions<Store, Partial<Store>> = {
     activeCreatorId: s.activeCreatorId,
     incomingRequests: s.incomingRequests,
     earningsHistory: s.earningsHistory,
+    businessProfile: s.businessProfile,
+    creatorProfile: s.creatorProfile,
   }),
 };
 

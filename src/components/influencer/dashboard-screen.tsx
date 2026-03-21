@@ -12,8 +12,10 @@ export function DashboardScreen() {
   const {
     activeCreatorId, incomingRequests, getCreatorDeliverables,
     getCreatorEarnings, setInfScreen, payments, deliverables, conversations,
+    creatorProfile,
   } = useStore();
   const creator = CREATORS.find((c) => c.id === activeCreatorId)!;
+  const displayName = creatorProfile?.fullName || creator.name;
 
   const myRequests = incomingRequests.filter((r) => r.convId.includes(activeCreatorId));
   const pendingReqs = myRequests.filter((r) => r.status === "pending");
@@ -47,8 +49,12 @@ export function DashboardScreen() {
                 {creator.initials}
               </div>
               <div>
-                <h1 className="text-xl font-black tracking-tightest">Welcome back, {creator.name.split(" ")[0]}! 👋</h1>
-                <p className="text-sm opacity-80">Here's what's happening with your campaigns</p>
+              <h1 className="text-xl font-black tracking-tightest">Welcome back, {displayName.split(" ")[0]}! 👋</h1>
+                <p className="text-sm opacity-80">
+                  {creatorProfile
+                    ? `${creatorProfile.niche} · ${creatorProfile.city} · ${creatorProfile.platforms.join(", ")}`
+                    : "Here's what's happening with your campaigns"}
+                </p>
               </div>
             </div>
             <div className="flex gap-2 flex-wrap mt-2">

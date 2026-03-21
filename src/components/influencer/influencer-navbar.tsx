@@ -32,8 +32,10 @@ const MORE_NAV: { label: string; screen: InfluencerScreen; icon: React.ReactNode
 const ALL_NAV = [...PRIMARY_NAV, ...MORE_NAV];
 
 export function InfluencerNavbar() {
-  const { infScreen, setInfScreen, activeCreatorId, incomingRequests, getCreatorConversations, setActiveCreatorId } = useStore();
+  const { infScreen, setInfScreen, activeCreatorId, incomingRequests, getCreatorConversations, setActiveCreatorId, creatorProfile } = useStore();
   const creator = CREATORS.find((c) => c.id === activeCreatorId);
+  const displayName = creatorProfile?.fullName || creator?.name || "Creator";
+  const displayInitials = displayName[0]?.toUpperCase() || "C";
   const pendingRequests = incomingRequests.filter((r) => r.status === "pending" && r.convId.includes(activeCreatorId)).length;
   const unread = getCreatorConversations().reduce((s, c) => s + c.unread, 0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -148,7 +150,7 @@ export function InfluencerNavbar() {
                 className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[11px] font-black"
                 style={{ backgroundColor: creator?.headerColor || "#8B5CF6" }}
               >
-                {creator?.initials || "CR"}
+                {displayInitials}
               </div>
               <ChevronDown className="w-3 h-3 text-muted-foreground hidden lg:block" />
             </button>

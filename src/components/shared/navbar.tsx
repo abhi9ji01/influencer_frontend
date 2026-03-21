@@ -22,7 +22,7 @@ const NAV: { label: string; screen: Screen; icon: React.ReactNode }[] = [
 ];
 
 export function Navbar() {
-  const { screen, setScreen, shortlist, conversations, setRole, setInfScreen } = useStore();
+  const { screen, setScreen, shortlist, conversations, businessProfile } = useStore();
   const unread = conversations.reduce((s, c) => s + c.unread, 0);
 
   return (
@@ -85,10 +85,12 @@ export function Navbar() {
           <ThemeToggle />
           <NotificationDropdown />
           <div className="flex items-center gap-2 pl-2 border-l border-border">
-            <div className="w-7 h-7 rounded-full grad-primary flex items-center justify-center text-white text-[11px] font-black">B</div>
+            <div className="w-7 h-7 rounded-full grad-primary flex items-center justify-center text-white text-[11px] font-black">
+              {businessProfile?.businessName?.[0]?.toUpperCase() || "B"}
+            </div>
             <div className="hidden md:block">
-              <p className="text-[12px] font-bold leading-none">Beat & Co.</p>
-              <p className="text-[10px] text-muted-foreground mt-0.5">Business</p>
+              <p className="text-[12px] font-bold leading-none">{businessProfile?.businessName || "Business"}</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">{businessProfile?.industry || "Business"}</p>
             </div>
             <ChevronDown className="w-3 h-3 text-muted-foreground hidden md:block" />
           </div>

@@ -42,7 +42,7 @@ export default function LandingPage() {
         {/* Role Selection Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-12 max-w-2xl w-full anim-up d3">
           {/* Business Card */}
-          <Link href="/business" className="group relative">
+          <Link href="/onboarding/business" className="group relative">
             <div className="relative overflow-hidden bg-card border-2 border-border hover:border-primary/40 rounded-2xl sh-card hover:sh-hover transition-all p-7 h-full">
               {/* Decorative gradient blob */}
               <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-primary/10 to-accent/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
@@ -77,7 +77,7 @@ export default function LandingPage() {
           </Link>
 
           {/* Creator Card */}
-          <Link href="/influencer" className="group relative">
+          <Link href="/onboarding/influencer" className="group relative">
             <div className="relative overflow-hidden bg-card border-2 border-border hover:border-accent/40 rounded-2xl sh-card hover:sh-hover transition-all p-7 h-full">
               {/* Decorative gradient blob */}
               <div className="absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br from-accent/10 to-secondary/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
